@@ -1,5 +1,5 @@
 /*
- * UniverSUS — estilos
+ * univerSUS — estilos
  * Marca: petróleo #005566 · verde #00A651 (exatas), com tons derivados do petróleo.
  * Motivo visual próprio: curvas de nível do território + o quadrado verde com cruz da logo.
  */
@@ -227,7 +227,7 @@ main > .hero:first-child, main > .cab-pagina:first-child { margin-top: calc(-1 *
   .faixa__trilho { animation: rolarFaixa 45s linear infinite; }
   .faixa:hover .faixa__trilho { animation-play-state: paused; }
 }
-@media (prefers-reduced-motion: reduce) { .faixa__trilho { width: auto; } .faixa__lista { flex-wrap: wrap; white-space: normal; } .faixa__lista[aria-hidden] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .faixa__trilho { width: auto; } .faixa__lista { flex-wrap: wrap; white-space: normal; } .faixa__lista + .faixa__lista { display: none; } }
 @keyframes rolarFaixa { to { transform: translateX(-50%); } }
 
 /* ---------- seções ---------- */
@@ -272,7 +272,8 @@ main > .hero:first-child, main > .cab-pagina:first-child { margin-top: calc(-1 *
 .agrupamentos { display: grid; gap: 1rem; grid-template-columns: repeat(6, minmax(0, 1fr)); perspective: 1200px; }
 .agrupamentos li { grid-column: span 2; }
 .agrupamentos li:nth-child(4) { grid-column: 2 / span 2; }
-.agrupamentos h3 { margin-top: 1.75rem; }
+.agrupamentos h3 { margin-top: .875rem; }
+.agrupamentos .pilar__icone { width: 48px; height: 48px; }
 @media (max-width: 980px) { .agrupamentos { grid-template-columns: 1fr 1fr; } .agrupamentos li, .agrupamentos li:nth-child(4) { grid-column: auto; } }
 @media (max-width: 620px) { .agrupamentos { grid-template-columns: 1fr; } }
 
@@ -483,7 +484,7 @@ main > .hero:first-child, main > .cab-pagina:first-child { margin-top: calc(-1 *
 @media (max-width: 960px) { .contato { grid-template-columns: 1fr; } }
 .form-caixa { background: #fff; border: 1px solid var(--linha); border-radius: 22px; padding: clamp(1.25rem, 3vw, 2rem); box-shadow: var(--sombra); }
 .form-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
-.form-grade--local { grid-template-columns: minmax(0, 1fr) 6.5rem; gap: 1rem; }
+.form-grade--local { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
 .grupo--largo { grid-column: 1 / -1; }
 @media (max-width: 640px) { .form-grade { grid-template-columns: 1fr; } }
 .grupo .rotulo { margin-top: 0; }
@@ -589,3 +590,43 @@ textarea.campo { resize: vertical; min-height: 8rem; }
 }
 @keyframes pulsarAnel { 50% { transform: scale(1.04); border-color: rgba(155, 227, 189, .45); } }
 @media (max-width: 900px) { .cab-pagina__grade { grid-template-columns: 1fr; } .orbita { display: none; } }
+
+/* ---------- reformulação textual: novos elementos ---------- */
+.rodape__assinatura { margin-top: 1rem; font-weight: 800; color: #fff; font-size: 1rem; line-height: 1.3; max-width: 18rem; }
+.rodape__assinatura + .rodape__desc { margin-top: .5rem; }
+
+/* recursos da solução: título + descrição */
+.capacidades li h3 { font-size: 1rem; line-height: 1.3; color: inherit; }
+.capacidades li p { font-weight: 400; font-size: .875rem; line-height: 1.5; color: var(--suave); transition: color .35s; }
+.capacidades li:hover p { color: rgba(255, 255, 255, .85); }
+.capacidades__icone { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; background: var(--nevoa); color: var(--petroleo); transition: background .35s, color .35s; }
+.capacidades__icone .icone { stroke-width: 2.5; }
+.capacidades li:hover .capacidades__icone { background: var(--verde); color: var(--petroleo-900); }
+.capacidades li { font-weight: 400; gap: .5rem; }
+.valor p { font-weight: 700; color: var(--petroleo); font-size: 1rem; line-height: 1.45; }
+.aviso--recursos { margin: 1rem 0 0; }
+
+/* nota obrigatória nos cartões de segmento (sempre visível, fora do hover) */
+.aviso--segmento { margin: .875rem 0 0; padding: .625rem .75rem; font-size: .8125rem; line-height: 1.4; background: rgba(255, 255, 255, .08); border-left-color: var(--verde-claro); color: rgba(255, 255, 255, .85); }
+.aviso--segmento .icone { color: var(--verde-claro); width: 16px; height: 16px; }
+
+/* perguntas frequentes */
+.faq { display: grid; gap: .625rem; }
+.faq__item { border-radius: 14px; background: #fff; border: 1px solid rgba(0, 85, 102, .14); box-shadow: var(--sombra); transition: border-color .25s; }
+.faq__item[open] { border-color: var(--verde); }
+.faq__item summary { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; padding: .875rem 1.125rem; cursor: pointer; font-weight: 800; color: var(--petroleo); line-height: 1.35; list-style: none; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary:focus-visible { outline: 3px solid var(--foco, var(--verde)); outline-offset: 2px; border-radius: 14px; }
+.faq__sinal { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--nevoa); }
+.faq__sinal::before, .faq__sinal::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 2px; margin: -1px 0 0 -5.5px; background: var(--petroleo); border-radius: 2px; transition: transform .3s var(--ease); }
+.faq__sinal::after { transform: rotate(90deg); }
+.faq__item[open] .faq__sinal { background: var(--verde); }
+.faq__item[open] .faq__sinal::after { transform: rotate(0deg); }
+.faq__item p { padding: 0 1.125rem 1rem; font-size: .9375rem; line-height: 1.6; }
+
+/* formulário: agrupamento e estado indisponível */
+.form-campos { border: 0; margin: 0; padding: 0; min-width: 0; }
+.form-campos:disabled { opacity: .55; }
+.form-campos:disabled .campo, .form-campos:disabled input, .form-campos:disabled .botao { cursor: not-allowed; }
+.form-campos:disabled .botao { box-shadow: none; transform: none; }
+.passos[hidden], .aviso[hidden] { display: none; }

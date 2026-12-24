@@ -1,9 +1,9 @@
-/* UniverSUS — comportamento da interface (sem dependências) */
+/* univerSUS — comportamento da interface (sem dependências) */
 
 /**
  * Destino das solicitações de demonstração (URL HTTPS de um CRM/webhook que
- * aceite POST JSON). Enquanto vazio, o formulário apenas valida e avisa que o
- * envio está indisponível; nenhum dado é transmitido.
+ * aceite POST JSON). Enquanto vazio, o formulário fica desabilitado e exibe o aviso
+ * de indisponibilidade; nenhum dado é transmitido.
  */
 const ENDPOINT_CONTATO = "";
 
@@ -139,7 +139,7 @@ const ENDPOINT_CONTATO = "";
       retorno.setAttribute("aria-pressed", String(!btn));
       const fonte = btn || retorno;
       const aplicar = () => {
-        rotulo.textContent = btn ? "Dimensão selecionada" : "Visão geral";
+        rotulo.textContent = btn ? painel.dataset.rotuloSelecionada : painel.dataset.rotuloGeral;
         titulo.textContent = fonte.dataset.titulo;
         texto.textContent = fonte.dataset.texto;
         painel.classList.remove("trocando");
@@ -246,7 +246,14 @@ const ENDPOINT_CONTATO = "";
 
   const $ = (sel) => form.querySelector(sel);
   const envioDisponivel = /^https:\/\//i.test(ENDPOINT_CONTATO);
-  if (!envioDisponivel) $("[data-indisponivel]").hidden = false;
+  // Sem canal configurado: aviso visível e campos desabilitados (estado padrão do HTML).
+  // Com canal: retira o aviso, habilita os campos e publica as etapas do atendimento.
+  if (envioDisponivel) {
+    $("[data-indisponivel]").hidden = true;
+    $("[data-campos]").disabled = false;
+    const etapas = document.querySelector("[data-etapas]");
+    if (etapas) etapas.hidden = false;
+  }
 
   // Pré-seleção por URL (?segmento=, ?interesse=) — somente valores válidos, sempre editáveis.
   const params = new URLSearchParams(location.search);
@@ -264,13 +271,14 @@ const ENDPOINT_CONTATO = "";
   const ROTULOS = {
     nome: "Nome completo",
     cargo: "Cargo ou função",
-    instituicao: "Instituição",
+    instituicao: "Nome da instituição",
     email: "E-mail profissional",
     telefone: "Telefone ou WhatsApp",
-    segmento: "Segmento de atuação",
-    municipio: "Município",
-    uf: "UF",
-    ciencia: "Ciência sobre o uso dos dados",
+    segmento: "Tipo de instituição",
+    municipio: "Município da instituição",
+    uf: "UF da instituição",
+    mensagem: "Mensagem",
+    ciencia: "Ciência",
   };
   const ORDEM = ["nome", "cargo", "instituicao", "email", "telefone", "segmento", "municipio", "uf", "interesse", "mensagem", "ciencia"];
   const limpar = (s) => s.normalize("NFC").replace(/\s+/g, " ").trim();
@@ -278,21 +286,23 @@ const ENDPOINT_CONTATO = "";
   function validar() {
     const erros = {};
     const val = (n) => limpar(form.elements[n].value);
+    const VAZIO = "Preencha este campo para continuar.";
+    // A obrigatoriedade segue o atributo required do HTML (rótulo e validação coincidem).
+    const obrig = (n) => form.elements[n].required;
     ["nome", "cargo", "instituicao", "municipio"].forEach((n) => {
-      const v = val(n);
-      if (!v) erros[n] = `Informe ${n === "instituicao" ? "a instituição" : n === "municipio" ? "o município" : n === "cargo" ? "o cargo ou função" : "seu nome completo"}.`;
-      else if (v.length < 2) erros[n] = "Informe ao menos 2 caracteres.";
+      if (obrig(n) && val(n).length < 2) erros[n] = VAZIO;
     });
     const email = val("email");
-    if (!email) erros.email = "Informe seu e-mail profissional.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.email = "Informe um e-mail válido, como nome@instituicao.gov.br.";
+    if (!email) erros.email = VAZIO;
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.email = "Informe um endereço de e-mail válido.";
     const tel = val("telefone");
     const digitos = tel.replace(/\D/g, "");
-    if (!tel) erros.telefone = "Informe um telefone ou WhatsApp.";
-    else if (digitos.length < 10 || digitos.length > 13) erros.telefone = "Informe o telefone com DDD (10 a 13 dígitos).";
-    if (!form.elements.segmento.value) erros.segmento = "Selecione o segmento de atuação.";
-    if (!form.elements.uf.value) erros.uf = "Selecione a UF.";
-    if (!form.elements.ciencia.checked) erros.ciencia = "Confirme a ciência sobre o uso dos dados para continuar.";
+    if (!tel) { if (obrig("telefone")) erros.telefone = VAZIO; }
+    else if (digitos.length < 10 || digitos.length > 13) erros.telefone = "Informe um telefone válido com DDD.";
+    if (!form.elements.segmento.value) erros.segmento = "Selecione o tipo de instituição.";
+    if (obrig("uf") && !form.elements.uf.value) erros.uf = VAZIO;
+    if (form.elements.mensagem.value.length > 1500) erros.mensagem = "A mensagem pode ter até 1.500 caracteres.";
+    if (!form.elements.ciencia.checked) erros.ciencia = "Leia a Política de Privacidade e confirme a ciência antes de enviar.";
     return erros;
   }
 
@@ -368,7 +378,7 @@ const ENDPOINT_CONTATO = "";
     if (form.elements.website.value) return; // anti-robô
 
     if (!envioDisponivel) {
-      status.textContent = "Validação concluída. O envio está indisponível neste ambiente: nenhum dado foi transmitido.";
+      status.textContent = "O envio de solicitações está temporariamente indisponível.";
       status.focus();
       return;
     }
@@ -382,7 +392,7 @@ const ENDPOINT_CONTATO = "";
 
     enviando = true;
     botaoEnviar.setAttribute("aria-busy", "true");
-    botaoEnviar.firstElementChild.textContent = "Enviando…";
+    botaoEnviar.firstElementChild.textContent = "Enviando sua solicitação…";
     try {
       const resp = await fetch(ENDPOINT_CONTATO, {
         method: "POST",
@@ -396,7 +406,7 @@ const ENDPOINT_CONTATO = "";
       sucesso.querySelector("h3").focus();
     } catch {
       status.classList.add("status--erro");
-      status.textContent = "Não foi possível enviar sua solicitação. Verifique sua conexão; seus dados continuam preenchidos.";
+      status.textContent = "Não foi possível enviar sua solicitação. Tente novamente mais tarde.";
       status.focus();
     } finally {
       enviando = false;

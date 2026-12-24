@@ -1,9 +1,9 @@
-# Site UniverSUS (estático)
+# Site univerSUS (estático)
 
 Abra `index.html` no navegador; não há dependências nem build obrigatório.
 
 ## Editar textos
-1. Altere `fonte/conteudo.mjs` (textos portados de `referencias/universus-site`).
+1. Altere `fonte/conteudo.mjs` (textos conforme `referencias/univerSUS_Reformulacao_Textual.txt`).
 2. Regere as páginas: `node fonte/gerar.mjs` (dentro desta pasta, Node 18+).
 
 Estilos em `estilo.css`, comportamento em `app.js`, imagens em `assets/`.
@@ -16,7 +16,7 @@ Animações: todas respeitam a preferência "reduzir movimento" do sistema opera
 cartões só existem com mouse.
 
 ## Formulário de demonstração
-Sem destino configurado, o formulário valida e avisa que o envio está indisponível (nenhum dado é transmitido).
+Sem destino configurado, o formulário exibe o aviso "Solicitações temporariamente indisponíveis", fica com os campos desabilitados e as etapas de atendimento ficam ocultas (nenhum dado é transmitido). Com o destino configurado, `app.js` retira o aviso, habilita os campos e publica as etapas.
 Para ativar, defina `ENDPOINT_CONTATO` no topo de `app.js` com a URL HTTPS de um CRM/webhook que aceite POST JSON
 (cabeçalho `Idempotency-Key`). A mensagem de sucesso só aparece após resposta 2xx.
 

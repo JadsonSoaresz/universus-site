@@ -1,5 +1,5 @@
 /**
- * Gera as páginas HTML estáticas do site UniverSUS em ../ (pasta site/).
+ * Gera as páginas HTML estáticas do site univerSUS em ../ (pasta site/).
  * Uso: node fonte/gerar.mjs   (a partir da pasta site/)
  */
 import { writeFileSync } from "node:fs";
@@ -68,7 +68,7 @@ const cruz = (cls = "") =>
 
 /* ---------- blocos reutilizáveis ---------- */
 const logo = (variante = "branco", cls = "") =>
-  `<img class="logo ${cls}" src="assets/logo-${variante}.png" width="1262" height="226" alt="UniverSUS">`;
+  `<img class="logo ${cls}" src="assets/logo-${variante}.png" width="1262" height="226" alt="univerSUS">`;
 
 const sobretitulo = (t) => `<p class="sobretitulo">${cruz()}${esc(t)}</p>`;
 const marcadores = (itens, cls = "") =>
@@ -116,7 +116,7 @@ function cabecalho(ativo) {
 <div class="progresso" aria-hidden="true"><span data-progresso></span></div>
 <header class="cabecalho" data-cabecalho>
   <div class="container cabecalho__barra">
-    <a class="cabecalho__marca" href="${rotas.inicio}" aria-label="UniverSUS, página inicial">${logo("branco")}</a>
+    <a class="cabecalho__marca" href="${rotas.inicio}" aria-label="univerSUS — página inicial">${logo("branco")}</a>
     <nav class="nav" aria-label="Principal"><ul class="nav__lista">${links}</ul></nav>
     ${botao(linkDemo(), C.ctaDemonstracao, "verde", ' data-cta-cabecalho=""')}
     <button class="nav__alternar" type="button" aria-expanded="false" aria-controls="menu-movel">
@@ -143,22 +143,23 @@ function rodape() {
 <footer class="rodape">
   ${texturaFundo("textura--rodape")}
   <div class="container rodape__topo">
-    <p class="rodape__frase">${esc(C.marca.slogan)}</p>
+    <p class="rodape__frase">${esc(C.rodape.convite)}</p>
     ${botao(linkDemo(), C.ctaDemonstracao, "verde", "", "arrow-right")}
   </div>
   <div class="container rodape__grade">
     <div>
-      <a class="rodape__marca" href="${rotas.inicio}" aria-label="UniverSUS, página inicial">${logo("branco")}</a>
-      <p class="rodape__desc">${esc(C.rodape.descricao)}</p>
+      <a class="rodape__marca" href="${rotas.inicio}" aria-label="univerSUS — página inicial">${logo("branco")}</a>
+      <p class="rodape__assinatura">${esc(C.marca.assinatura)}</p>
+      <p class="rodape__desc">${esc(C.marca.descricao)}</p>
     </div>
     ${col("Soluções", C.solucoes.map((s) => [rotas.solucao(s.slug), s.nome]))}
-    ${col("Conheça o UniverSUS", [[rotas.sobre, "Sobre o UniverSUS"], [rotas.segmentos, "Segmentos de atuação"], [rotas.solucoes, "Todas as soluções"]])}
+    ${col("Conheça o univerSUS", [[rotas.sobre, "Sobre a plataforma"], [rotas.segmentos, "Segmentos de atuação"], [rotas.solucoes, "Todas as soluções"]])}
     ${col("Relacionamento", [[rotas.contato, "Fale conosco"], [linkDemo(), C.ctaDemonstracao]])}
   </div>
   <div class="rodape__base">
     <div class="container rodape__base-grade">
       <div class="rodape__legal">
-        <p class="forte">© <span data-ano></span> UniverSUS. Todos os direitos reservados.</p>
+        <p class="forte">© <span data-ano></span> ${esc(C.rodape.direitos)}</p>
         <p>${esc(C.desenvolvedora.razaoSocial)}; CNPJ: ${esc(C.desenvolvedora.cnpj)}</p>
         <p>${esc(C.desenvolvedora.endereco)}; ${esc(C.desenvolvedora.cidadeUfCep)}</p>
       </div>
@@ -171,21 +172,22 @@ function rodape() {
 </footer>`;
 }
 
-function pagina({ arquivo, titulo, descricao, ativo, corpo }) {
-  const t = titulo ? `${titulo} | ${C.seo.sufixo}` : C.seo.tituloPadrao;
+function pagina({ arquivo, seo, ativo, corpo }) {
+  const t = seo.titulo;
+  const descricao = seo.descricao;
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(t)}</title>
-<meta name="description" content="${esc(descricao || C.seo.descricaoPadrao)}">
+<meta name="description" content="${esc(descricao)}">
 <meta name="theme-color" content="#01262e">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="UniverSUS">
+<meta property="og:site_name" content="univerSUS">
 <meta property="og:title" content="${esc(t)}">
-<meta property="og:description" content="${esc(descricao || C.seo.descricaoPadrao)}">
+<meta property="og:description" content="${esc(descricao)}">
 <meta property="og:image" content="assets/logo-universus.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="estilo.css">
@@ -247,8 +249,9 @@ function mapaVivo() {
   ];
   const rota = "M120 330 C 160 270, 200 240, 262 182 S 360 120, 380 80";
   const rota2 = "M262 182 C 320 210, 360 240, 395 262 S 430 340, 440 380";
+  const [r1, r2, r3, r4] = C.hero.visual.rotulos;
   return `
-<div class="mapa" data-mapa>
+<div class="mapa" data-mapa role="img" aria-label="${esc(C.hero.visual.descricao)}">
   <svg class="mapa__svg" viewBox="0 0 500 460" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="mapa-brilho" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#0a7383"/><stop offset="1" stop-color="#01262e"/></radialGradient>
@@ -271,31 +274,36 @@ function mapaVivo() {
       <rect class="mapa__varredura" x="-40" y="0" width="40" height="460"/>
     </g>
   </svg>
-  <div class="mapa__chip mapa__chip--a">${icone("users", 18)}<span>Famílias</span></div>
-  <div class="mapa__chip mapa__chip--b">${icone("map-pinned", 18)}<span>Territórios</span></div>
-  <div class="mapa__chip mapa__chip--c">${icone("route", 18)}<span>Roteirização</span></div>
-  <div class="mapa__chip mapa__chip--d">${icone("chart", 18)}<span>Indicadores</span></div>
+  <div class="mapa__chip mapa__chip--a" aria-hidden="true">${icone("users", 18)}<span>${esc(r1)}</span></div>
+  <div class="mapa__chip mapa__chip--b" aria-hidden="true">${icone("route", 18)}<span>${esc(r2)}</span></div>
+  <div class="mapa__chip mapa__chip--c" aria-hidden="true">${icone("map-pinned", 18)}<span>${esc(r3)}</span></div>
+  <div class="mapa__chip mapa__chip--d" aria-hidden="true">${icone("chart", 18)}<span>${esc(r4)}</span></div>
 </div>`;
 }
 
 /* ---------- seções ---------- */
+/** Faixa animada decorativa: quatro rótulos, oculta para tecnologias assistivas. */
 function faixaPalavras() {
-  const palavras = [
-    ...C.hero.marcadores, "Cidadãos", "Famílias", "Domicílios", "Profissionais", "Instituições", "Territórios",
-    "Indicadores", "Promoção da saúde",
-  ];
+  const palavras = [...C.faixa, ...C.faixa];
   const linha = map(palavras, (p) => `<li>${cruz()}<span>${esc(p)}</span></li>`);
   return `
-<section class="faixa" aria-label="Dimensões do UniverSUS">
+<div class="faixa" aria-hidden="true">
   <div class="faixa__trilho">
     <ul class="faixa__lista">${linha}</ul>
-    <ul class="faixa__lista" aria-hidden="true">${linha}</ul>
+    <ul class="faixa__lista">${linha}</ul>
   </div>
-</section>`;
+</div>`;
 }
 
-function secaoPilares() {
-  const p = C.propostaDeValor;
+const cartao = (x, i) => `
+      <li class="pilar" data-inclinar${rev(i)}>
+        <span class="pilar__icone">${icone(x.icone, 28)}</span>
+        <h3>${esc(x.titulo)}</h3>
+        <p>${esc(x.texto)}</p>
+      </li>`;
+
+function secaoBeneficios() {
+  const p = C.beneficios;
   return `
 <section class="secao claro" aria-labelledby="pilares-t">
   <div class="container">
@@ -306,15 +314,7 @@ function secaoPilares() {
       </div>
       <p${rev(1)}>${esc(p.descricao)}</p>
     </div>
-    <ul class="pilares">
-      ${map(p.pilares, (x, i) => `
-      <li class="pilar" data-inclinar${rev(i)}>
-        <span class="pilar__num" aria-hidden="true">${pad(i + 1)}</span>
-        <span class="pilar__icone">${icone(x.icone, 28)}</span>
-        <h3>${esc(x.titulo)}</h3>
-        <p>${esc(x.texto)}</p>
-      </li>`)}
-    </ul>
+    <ul class="pilares">${map(p.cartoes, cartao)}</ul>
   </div>
 </section>`;
 }
@@ -329,7 +329,7 @@ function secaoEcossistema() {
   const botoes = map(e.dimensoes, (d, i) => {
     const [x, y] = pos(i, 160);
     return `<li style="--x:${(x / 4).toFixed(2)}%;--y:${(y / 4).toFixed(2)}%;--i:${i}">
-      <button type="button" class="dimensao" aria-pressed="false" data-dimensao="${d.id}" data-titulo="${esc(d.nome)}" data-texto="${esc(d.descricao)}">
+      <button type="button" class="dimensao" aria-pressed="false" aria-controls="eco-painel" data-dimensao="${d.id}" data-titulo="${esc(d.nome)}" data-texto="${esc(d.descricao)}">
         <span class="dimensao__icone">${icone(d.icone, 22)}</span><span class="dimensao__nome">${esc(d.nome)}</span>
       </button></li>`;
   });
@@ -349,7 +349,7 @@ function secaoEcossistema() {
       <div${rev(0)}>${sobretitulo(e.sobretitulo)}</div>
       <h2 id="eco-t"${rev(1)}>${esc(e.titulo)}</h2>
       <p${rev(2)}>${esc(e.texto)}</p>
-      <p class="destaque"${rev(3)}>${icone("arrow-down", 18)} ${esc(e.instrucao)}</p>
+      <p class="destaque" id="eco-instrucao"${rev(3)}>${icone("arrow-down", 18)} ${esc(e.instrucao)}</p>
     </div>
     <div class="eco" data-ecossistema>
       <div class="eco__roda"${rev(1)}>
@@ -361,41 +361,44 @@ function secaoEcossistema() {
           <g class="eco__pulsos">${pulsos}</g>
         </svg>
         <div class="eco__centro"><span class="eco__halo"></span><span class="eco__halo eco__halo--2"></span>${logo("petroleo")}</div>
-        <ul class="eco__lista">${botoes}</ul>
+        <ul class="eco__lista" aria-describedby="eco-instrucao">${botoes}</ul>
       </div>
       <div class="eco__lado"${rev(2)}>
-        <div class="eco__painel" aria-live="polite" data-painel>
-          <p class="eco__rotulo" data-painel-rotulo>Visão geral</p>
+        <div class="eco__painel" id="eco-painel" role="region" aria-label="Descrição da dimensão" aria-live="polite" data-painel data-rotulo-geral="${esc(e.visaoGeral.rotulo)}" data-rotulo-selecionada="${esc(e.rotuloSelecionada)}">
+          <p class="eco__rotulo" data-painel-rotulo>${esc(e.visaoGeral.rotulo)}</p>
           <h3 data-painel-titulo>${esc(e.visaoGeral.titulo)}</h3>
           <p data-painel-texto>${esc(e.visaoGeral.texto)}</p>
         </div>
-        <button type="button" class="botao botao--vidro eco__retorno" aria-pressed="true" data-retorno data-titulo="${esc(e.visaoGeral.titulo)}" data-texto="${esc(e.visaoGeral.texto)}">${icone("grid", 18)} <span>${esc(e.controleRetorno)}</span></button>
-        <p class="nota">${esc(e.legenda)}</p>
-        <p class="nota">${esc(e.notaConceitual)}</p>
+        <button type="button" class="botao botao--vidro eco__retorno" aria-pressed="true" aria-controls="eco-painel" data-retorno data-titulo="${esc(e.visaoGeral.titulo)}" data-texto="${esc(e.visaoGeral.texto)}">${icone("grid", 18)} <span>${esc(e.controleRetorno)}</span></button>
+        <p class="nota">${esc(e.nota)}</p>
       </div>
     </div>
   </div>
 </section>`;
 }
 
-function fluxoValor(escuro = true) {
-  const f = C.ecossistema.fluxo;
+function ciclo() {
+  const f = C.ciclo;
   return `
-<div class="fluxo${escuro ? "" : " fluxo--claro"}" data-fluxo>
-  <h3${rev(0)}>${esc(f.titulo)}</h3>
-  <p class="fluxo__desc"${rev(1)}>${esc(f.descricao)}</p>
-  <ol class="fluxo__etapas">
-    ${map(f.etapas, (et, i) => `<li${rev(i)}><span class="fluxo__num" aria-hidden="true">${i + 1}</span><div><strong>${esc(et.titulo)}</strong><span>${esc(et.detalhe)}</span></div></li>`)}
-  </ol>
-  <p class="nota">${icone("repeat", 16)} Após a etapa 6, o ciclo recomeça na etapa 1, com o conhecimento atualizado da população.</p>
-</div>`;
+<section class="secao escuro-profundo" aria-labelledby="ciclo-t">
+  <div class="container">
+    <div class="fluxo" data-fluxo>
+      <h3 id="ciclo-t"${rev(0)}>${esc(f.titulo)}</h3>
+      <p class="fluxo__desc"${rev(1)}>${esc(f.descricao)}</p>
+      <ol class="fluxo__etapas">
+        ${map(f.etapas, (et, i) => `<li${rev(i)}><span class="fluxo__num" aria-hidden="true">${i + 1}</span><div><strong>${esc(et.titulo)}</strong><span>${esc(et.detalhe)}</span></div></li>`)}
+      </ol>
+      <p class="nota">${icone("repeat", 16)} ${esc(f.fechamento)}</p>
+    </div>
+  </div>
+</section>`;
 }
 
 function explorador(nivelTitulo = "h3") {
   const abas = map(C.solucoes, (s, i) => `
       <button type="button" role="tab" class="aba" id="aba-${s.slug}" aria-controls="painel-${s.slug}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
         <span class="aba__icone">${icone(s.icone, 22)}</span>
-        <span class="aba__texto"><span class="aba__num">${pad(i + 1)}</span>${esc(s.nome)}</span>
+        <span class="aba__texto">${esc(s.nome)}</span>
         <span class="aba__barra" aria-hidden="true"></span>
       </button>`);
   const paineis = map(C.solucoes, (s, i) => `
@@ -408,13 +411,13 @@ function explorador(nivelTitulo = "h3") {
       <p>${esc(s.descricao)}</p>
       <ul class="painel-sol__caps">${map(s.capacidades, (c, j) => `<li style="--j:${j}">${icone("check", 18)}<span>${esc(c)}</span></li>`)}</ul>
       <div class="painel-sol__acoes">
-        ${botao(rotas.solucao(s.slug), "Conheça a solução", "primario", "", "arrow-right")}
-        <a class="link" href="${linkDemo({ interesse: s.slug })}">${esc(C.ctaDemonstracao)}</a>
+        ${botao(rotas.solucao(s.slug), C.ctaConhecerSolucao, "primario", ` aria-label="${esc(`${C.ctaConhecerSolucao}: ${s.nome}`)}"`, "arrow-right")}
+        <a class="link" href="${linkDemo({ interesse: s.slug })}" aria-label="${esc(`${C.ctaDemonstracao} — ${s.nome}`)}">${esc(C.ctaDemonstracao)}</a>
       </div>
     </div>`);
   return `
 <div class="explorador" data-abas${rev(1)}>
-  <div class="explorador__abas" role="tablist" aria-label="Soluções UniverSUS" aria-orientation="vertical">${abas}</div>
+  <div class="explorador__abas" role="tablist" aria-label="Soluções univerSUS" aria-orientation="vertical">${abas}</div>
   <div class="explorador__paineis">${paineis}</div>
 </div>`;
 }
@@ -436,51 +439,54 @@ function secaoSolucoes() {
 </section>`;
 }
 
+const notaSegmento = (g, cls = "") =>
+  g.nota ? `<p class="aviso ${cls}">${icone("info", 18)}<span>${esc(g.nota)}</span></p>` : "";
+
 const cartaoSegmento = (g, i) => `
 <li class="segmento"${rev(i)}>
   <div class="segmento__frente">
-    <span class="segmento__num" aria-hidden="true">${pad(i + 1)}</span>
     <h3>${esc(g.nome)}</h3>
-    <p>${esc(g.beneficio)}</p>
-    ${marcadores(g.descritores, "marcadores--peq")}
+    <p>${esc(g.descricao)}</p>
+    ${marcadores(g.marcadores, "marcadores--peq")}
+    ${notaSegmento(g, "aviso--segmento")}
   </div>
   <div class="segmento__verso">
-    <p class="segmento__rotulo">${esc(C.segmentosSecao.seletor.rotuloCapacidades)}</p>
+    <p class="segmento__rotulo">${esc(C.segmentosSecao.rotuloRecursos)}</p>
     <ul>${map(g.capacidades, (c) => `<li>${icone("check", 16)}<span>${esc(c)}</span></li>`)}</ul>
-    <a class="segmento__link" href="${linkDemo({ segmento: g.id })}">${esc(C.ctaDemonstracao)} ${icone("arrow-right", 16)}<span class="sr"> — ${esc(g.nome)}</span></a>
+    <a class="segmento__link" href="${linkDemo({ segmento: g.id })}" aria-label="${esc(`${C.ctaDemonstracao} — ${g.nome}`)}">${esc(C.ctaDemonstracao)} ${icone("arrow-right", 16)}</a>
   </div>
 </li>`;
 
-function secaoSegmentos({ comIntro = true } = {}) {
+function secaoSegmentos({ inicio = true } = {}) {
   const s = C.segmentosSecao;
+  const G = C.segmentosPagina.grade;
   return `
 <section class="secao petroleo holofote" aria-labelledby="seg-t" data-holofote>
   ${texturaFundo()}
   <div class="container">
-    ${comIntro ? `<div class="intro intro--lado">
+    ${inicio ? `<div class="intro intro--lado">
       <div${rev(0)}>
         ${sobretitulo(s.sobretitulo)}
         <h2 id="seg-t">${esc(s.titulo)}</h2>
       </div>
-      <p${rev(1)}>${esc(s.descricao)}</p>
-    </div>` : `<h2 id="seg-t" class="titulo-secao"${rev(0)}>Seis perfis institucionais</h2>`}
+      <div${rev(1)}>
+        <p>${esc(s.descricao)}</p>
+        <p class="destaque">${icone("arrow-down", 18)} ${esc(s.instrucao)}</p>
+      </div>
+    </div>` : `<h2 id="seg-t" class="titulo-secao"${rev(0)}>${esc(G.titulo)}</h2>`}
     <ul class="segmentos">${map(C.segmentos, cartaoSegmento)}</ul>
-    <p class="nota">${esc(s.aviso)} Passe o mouse ou toque em um perfil para ver as capacidades relacionadas.</p>
+    <p class="nota">${esc(inicio ? s.nota : G.nota)}</p>
   </div>
 </section>`;
 }
 
-function chamada(alt = false) {
-  const r = C.relacionamento;
-  const titulo = alt ? r.bannerAlternativo.titulo : r.titulo;
-  const texto = alt ? r.bannerAlternativo.texto : r.texto;
+function chamada({ titulo, texto }) {
   return `
 <section class="chamada holofote" aria-labelledby="chamada-t" data-holofote>
   <div class="container">
     <div class="chamada__caixa"${rev(0)}>
       ${texturaFundo("textura--chamada")}
       <div class="chamada__conteudo">
-        ${sobretitulo(r.sobretitulo)}
         <h2 id="chamada-t">${esc(titulo)}</h2>
         <p>${esc(texto)}</p>
       </div>
@@ -490,12 +496,24 @@ function chamada(alt = false) {
 </section>`;
 }
 
+function encerramento(id, { titulo, texto }, acoes) {
+  return `
+<section class="secao claro" aria-labelledby="${id}">
+  <div class="container intro intro--centro">
+    <h2 id="${id}"${rev(0)}>${esc(titulo)}</h2>
+    <p${rev(1)}>${esc(texto)}</p>
+    <p class="acoes"${rev(2)}>${acoes}</p>
+  </div>
+</section>`;
+}
+
 /* ---------- páginas ---------- */
 
-// Início
+// 02. Início
 pagina({
   arquivo: "index.html",
   ativo: "inicio",
+  seo: C.seo.inicio,
   corpo: `
 <section class="hero escuro holofote" data-holofote>
   ${texturaFundo("textura--hero")}
@@ -512,160 +530,156 @@ pagina({
     </div>
     <div class="hero__arte"${rev(2)}>${mapaVivo()}</div>
   </div>
-  <a class="hero__rolar" href="#pilares-t" aria-label="Rolar para conhecer a proposta de valor">${icone("arrow-down", 20)}</a>
+  <a class="hero__rolar" href="#pilares-t" aria-label="${esc(C.hero.rolar)}">${icone("arrow-down", 20)}</a>
 </section>
 ${faixaPalavras()}
-${secaoPilares()}
+${secaoBeneficios()}
 ${secaoEcossistema()}
 ${secaoSolucoes()}
-<section class="secao escuro-profundo" aria-label="Ciclo de valor">
-  <div class="container">${fluxoValor()}</div>
-</section>
+${ciclo()}
 ${secaoSegmentos()}
-${chamada()}`,
+${chamada(C.chamadaInicio)}`,
 });
 
-// Sobre
+// 03. Sobre
+const SB = C.sobre;
 pagina({
   arquivo: "sobre.html",
   ativo: "sobre",
-  titulo: "Sobre o UniverSUS",
-  descricao:
-    "Conheça o posicionamento e o ecossistema do UniverSUS: plataforma tecnológica integrada de gestão e inteligência em saúde que conecta pessoas, profissionais, instituições e territórios.",
+  seo: C.seo.sobre,
   corpo: `
-${cabecalhoPagina({ sob: "Sobre o UniverSUS", titulo: "Gestão e inteligência em saúde, com as pessoas no centro.", texto: C.marca.posicionamento, icones: ["users", "house", "map-pinned", "heart-handshake"] })}
-${faixaPalavras()}
+${cabecalhoPagina({
+  sob: SB.sobretitulo,
+  titulo: SB.titulo,
+  texto: SB.texto,
+  extra: `<div${rev(3)}>${marcadores(SB.marcadores)}</div>`,
+  icones: ["users", "house", "map-pinned", "heart-handshake"],
+})}
 <section class="secao claro" aria-labelledby="prop-t">
   <div class="container duas-colunas">
-    <h2 id="prop-t"${rev(0)}>Nossa proposta de valor</h2>
+    <h2 id="prop-t"${rev(0)}>${esc(SB.proposta.titulo)}</h2>
     <div${rev(1)}>
-      <p class="texto-grande">${esc(C.marca.propostaCentral)}</p>
-      <p class="suave">O UniverSUS é um meio para apoiar o trabalho das instituições e não presta, por si, atendimento clínico. As decisões permanecem com os profissionais e gestores responsáveis.</p>
+      <p class="texto-grande">${esc(SB.proposta.paragrafos[0])}</p>
+      <p class="suave">${esc(SB.proposta.paragrafos[1])}</p>
     </div>
   </div>
 </section>
 ${secaoEcossistema()}
 <section class="secao claro" aria-labelledby="agr-t">
   <div class="container">
-    <h2 id="agr-t" class="titulo-secao"${rev(0)}>Cinco agrupamentos, uma visão integrada</h2>
+    <h2 id="agr-t" class="titulo-secao"${rev(0)}>${esc(SB.agrupamentos.titulo)}</h2>
     <ul class="agrupamentos">
-      ${map(C.ecossistema.agrupamentos, (g, i) => `<li data-inclinar${rev(i)}><span class="pilar__num" aria-hidden="true">${pad(i + 1)}</span><h3>${esc(g.titulo)}</h3><p>${esc(g.texto)}</p></li>`)}
+      ${map(SB.agrupamentos.itens, (g, i) => `<li data-inclinar${rev(i)}><span class="pilar__icone">${icone(g.icone, 26)}</span><h3>${esc(g.titulo)}</h3><p>${esc(g.texto)}</p></li>`)}
     </ul>
   </div>
 </section>
-<section class="secao escuro-profundo" aria-label="Ciclo de valor">
-  <div class="container">${fluxoValor()}</div>
-</section>
-<section class="secao claro" aria-labelledby="enc-t">
-  <div class="container intro intro--centro">
-    <h2 id="enc-t"${rev(0)}>${esc(C.ecossistema.encerramento.titulo)}</h2>
-    <p${rev(1)}>${esc(C.ecossistema.encerramento.texto)}</p>
-  </div>
-</section>
-${chamada(true)}`,
+${ciclo()}
+${encerramento("enc-t", SB.encerramento, `<a class="link" href="${rotas.solucoes}">${esc(C.ctaSolucoes)} ${icone("arrow-right", 16)}</a>`)}
+${chamada(SB.chamada)}`,
 });
 
-// Soluções (índice)
-const S = C.solucoesSecao;
+// 04. Soluções (índice)
+const SP = C.solucoesPagina;
 pagina({
   arquivo: "solucoes.html",
   ativo: "solucoes",
-  titulo: "Soluções",
-  descricao: S.descricao,
+  seo: C.seo.solucoes,
   corpo: `
-${cabecalhoPagina({ sob: S.sobretitulo, titulo: S.titulo, texto: S.descricao, icones: C.solucoes.map((x) => x.icone) })}
+${cabecalhoPagina({ sob: SP.sobretitulo, titulo: SP.titulo, texto: SP.texto, icones: C.solucoes.map((x) => x.icone) })}
 <section class="secao claro" aria-label="Explorar soluções">
   <div class="container">${explorador("h2")}</div>
 </section>
 <section class="secao escuro holofote" aria-labelledby="ben-t" data-holofote>
   ${texturaFundo()}
   <div class="container">
-    <h2 id="ben-t" class="titulo-secao"${rev(0)}>O que as soluções têm em comum</h2>
-    <ul class="pilares pilares--escuro">
-      ${map(S.beneficiosTransversais, (b, i) => `<li class="pilar" data-inclinar${rev(i)}><span class="pilar__num" aria-hidden="true">${pad(i + 1)}</span><span class="pilar__icone">${icone(b.icone, 28)}</span><h3>${esc(b.titulo)}</h3><p>${esc(b.texto)}</p></li>`)}
-    </ul>
+    <h2 id="ben-t" class="titulo-secao"${rev(0)}>${esc(SP.beneficios.titulo)}</h2>
+    <ul class="pilares pilares--escuro">${map(SP.beneficios.cartoes, cartao)}</ul>
   </div>
 </section>
-<section class="secao claro" aria-labelledby="sol-enc-t">
-  <div class="container intro intro--centro">
-    <h2 id="sol-enc-t"${rev(0)}>${esc(S.encerramento.titulo)}</h2>
-    <p${rev(1)}>${esc(S.encerramento.texto)}</p>
-    <p class="acoes"${rev(2)}>${botao(linkDemo(), C.ctaDemonstracao, "primario", "", "arrow-right")}</p>
+<section class="secao claro" aria-labelledby="faq-t">
+  <div class="container duas-colunas">
+    <h2 id="faq-t"${rev(0)}>${esc(SP.perguntas.titulo)}</h2>
+    <div class="faq"${rev(1)}>
+      ${map(SP.perguntas.itens, (q) => `<details class="faq__item"><summary>${esc(q.p)}<span class="faq__sinal" aria-hidden="true"></span></summary><p>${esc(q.r)}</p></details>`)}
+    </div>
   </div>
-</section>`,
+</section>
+${encerramento("sol-enc-t", SP.encerramento, botao(linkDemo(), C.ctaDemonstracao, "primario", "", "arrow-right"))}`,
 });
 
-// Soluções (detalhe)
-C.solucoes.forEach((s, idx) => {
+// 06–09. Soluções (detalhe)
+C.solucoes.forEach((s) => {
   const outras = C.solucoes.filter((o) => o.slug !== s.slug);
   const trilha = `<nav class="trilha" aria-label="Trilha de navegação"${rev(0)}><ol><li><a href="${rotas.inicio}">Início</a></li><li><a href="${rotas.solucoes}">Soluções</a></li><li aria-current="page">${esc(s.nome)}</li></ol></nav>`;
+  const R = s.recursos;
   pagina({
     arquivo: rotas.solucao(s.slug),
     ativo: "solucoes",
-    titulo: s.nome,
-    descricao: s.seoDescricao,
+    seo: s.seo,
     corpo: `
 ${cabecalhoPagina({
-  sob: `${pad(idx + 1)} · ${s.nome}`,
+  sob: s.nome,
   titulo: s.tituloDetalhe,
   texto: s.descricao,
-  icones: [s.icone, ...C.solucoes.filter((o) => o.slug !== s.slug).map((o) => o.icone)],
+  icones: [s.icone, ...outras.map((o) => o.icone)],
   antes: `${trilha}<span class="det-icone"${rev(0)}>${icone(s.icone, 34)}</span>`,
   extra: `<div${rev(3)}>${marcadores(s.marcadores)}</div><div class="hero__ctas"${rev(4)}>${botao(linkDemo({ interesse: s.slug }), C.ctaDemonstracao, "verde", "", "arrow-right")}</div>`,
 })}
 <section class="secao claro" aria-labelledby="cap-t">
   <div class="container duas-colunas">
     <div${rev(0)}>
-      ${sobretitulo("O que a solução reúne")}
-      <h2 id="cap-t">Capacidades</h2>
-      <div class="valor"><p class="eco__rotulo">Valor para a instituição</p><p>${esc(s.valor)}</p></div>
+      ${sobretitulo("Recursos da solução")}
+      <h2 id="cap-t">${esc(R.titulo)}</h2>
+      <div class="valor"><p>${esc(R.beneficio)}</p></div>
     </div>
-    <ul class="capacidades">
-      ${map(s.capacidades, (c, i) => `<li data-inclinar${rev(i)}><span class="capacidades__num">${pad(i + 1)}</span><span>${esc(c)}</span></li>`)}
-    </ul>
+    <div>
+      <ul class="capacidades">
+        ${map(R.itens, ([t, d], i) => `<li data-inclinar${rev(i)}><span class="capacidades__icone">${icone("check", 18)}</span><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`)}
+      </ul>
+      ${R.nota ? `<p class="aviso aviso--recursos"${rev(2)}>${icone("info", 18)}<span>${esc(R.nota)}</span></p>` : ""}
+    </div>
   </div>
 </section>
 <section class="secao escuro holofote" aria-labelledby="outras-t" data-holofote>
   ${texturaFundo()}
   <div class="container">
-    <h2 id="outras-t" class="titulo-secao"${rev(0)}>Continue explorando</h2>
+    <h2 id="outras-t" class="titulo-secao"${rev(0)}>${esc(C.outrasSolucoesTitulo)}</h2>
     <ul class="outras">
-      ${map(outras, (o, i) => `<li${rev(i)}><a class="outra" href="${rotas.solucao(o.slug)}"><span class="outra__icone">${icone(o.icone, 24)}</span><span class="outra__nome">${esc(o.nome)}</span><span class="outra__resumo">${esc(o.resumo)}</span><span class="outra__seta">${icone("arrow-right", 20)}</span></a></li>`)}
+      ${map(outras, (o, i) => `<li${rev(i)}><a class="outra" href="${rotas.solucao(o.slug)}" aria-label="${esc(`Conhecer ${o.nome}`)}"><span class="outra__icone">${icone(o.icone, 24)}</span><span class="outra__nome">${esc(o.nome)}</span><span class="outra__resumo">${esc(o.resumo)}</span><span class="outra__seta">${icone("arrow-right", 20)}</span></a></li>`)}
     </ul>
   </div>
 </section>
-${chamada(true)}`,
+${chamada(s.chamada)}`,
   });
 });
 
-// Segmentos
-const G = C.segmentosSecao;
+// 05. Segmentos
+const G = C.segmentosPagina;
 pagina({
   arquivo: "segmentos.html",
   ativo: "segmentos",
-  titulo: "Segmentos de atuação",
-  descricao: G.descricao,
+  seo: C.seo.segmentos,
   corpo: `
-${cabecalhoPagina({ sob: G.sobretitulo, titulo: G.titulo, texto: G.descricao, icones: ["building-2", "stethoscope", "users", "map"] })}
+${cabecalhoPagina({ sob: G.sobretitulo, titulo: G.titulo, texto: G.texto, icones: ["building-2", "stethoscope", "users", "map"] })}
 <section class="secao claro" aria-labelledby="sel-t">
   <div class="container duas-colunas">
     <div${rev(0)}>
-      ${sobretitulo("Explore por perfil")}
-      <h2 id="sel-t">Capacidades por tipo de instituição</h2>
+      ${sobretitulo(G.seletor.sobretitulo)}
+      <h2 id="sel-t">${esc(G.seletor.titulo)}</h2>
       <p>${esc(G.seletor.instrucao)}</p>
       <label class="rotulo" for="seletor-segmento">${esc(G.seletor.rotulo)}</label>
-      <select id="seletor-segmento" class="campo" data-seletor-segmento>
+      <select id="seletor-segmento" class="campo" data-seletor-segmento aria-controls="seg-resultado">
         <option value="">${esc(G.seletor.opcaoInicial)}</option>
         ${map(C.segmentos, (g) => `<option value="${g.id}">${esc(g.nome)}</option>`)}
       </select>
-      <div class="chips" data-chips>
-        ${map(C.segmentos, (g) => `<button type="button" class="chip" data-chip="${g.id}" aria-pressed="false">${esc(g.nome)}</button>`)}
+      <div class="chips" data-chips role="group" aria-label="${esc(G.seletor.rotulo)}">
+        ${map(C.segmentos, (g) => `<button type="button" class="chip" data-chip="${g.id}" aria-pressed="false" aria-controls="seg-resultado">${esc(g.nome)}</button>`)}
       </div>
     </div>
-    <div aria-live="polite"${rev(1)}>
+    <div id="seg-resultado" aria-live="polite"${rev(1)}>
       <div class="seg-painel seg-painel--vazio" data-seg-vazio>
         ${icone("building-2", 40)}
-        <p>Selecione um tipo de instituição para ver as capacidades relacionadas.</p>
+        <p>${esc(G.seletor.vazio)}</p>
       </div>
       ${map(
         C.segmentos,
@@ -673,27 +687,21 @@ ${cabecalhoPagina({ sob: G.sobretitulo, titulo: G.titulo, texto: G.descricao, ic
       <div class="seg-painel" data-seg="${g.id}" hidden>
         <p class="eco__rotulo">${esc(g.nome)}</p>
         <h3>${esc(g.tituloDetalhe)}</h3>
-        <p>${esc(g.beneficio)}</p>
-        <h4>${esc(G.seletor.rotuloCapacidades)}</h4>
+        <p>${esc(g.descricao)}</p>
+        <h4>${esc(G.seletor.rotuloRecursos)}</h4>
         <ul class="caps-lista">${map(g.capacidades, (c, j) => `<li style="--j:${j}">${icone("check", 18)}<span>${esc(c)}</span></li>`)}</ul>
-        ${g.requerValidacao ? `<p class="aviso">${icone("info", 18)}<span>${esc(G.seletor.notaValidacao)}</span></p>` : ""}
-        ${botao(linkDemo({ segmento: g.id }), C.ctaDemonstracao, "primario", "", "arrow-right")}
+        ${notaSegmento(g)}
+        ${botao(linkDemo({ segmento: g.id }), C.ctaDemonstracao, "primario", ` aria-label="${esc(`${C.ctaDemonstracao} — ${g.nome}`)}"`, "arrow-right")}
       </div>`,
       )}
     </div>
   </div>
 </section>
-${secaoSegmentos({ comIntro: false })}
-<section class="secao claro" aria-labelledby="seg-enc-t">
-  <div class="container intro intro--centro">
-    <h2 id="seg-enc-t"${rev(0)}>${esc(G.encerramento.titulo)}</h2>
-    <p${rev(1)}>${esc(G.encerramento.texto)}</p>
-    <p class="acoes"${rev(2)}>${botao(linkDemo(), C.ctaDemonstracao, "primario", "", "arrow-right")}</p>
-  </div>
-</section>`,
+${secaoSegmentos({ inicio: false })}
+${encerramento("seg-enc-t", G.encerramento, botao(linkDemo(), C.ctaDemonstracao, "primario", "", "arrow-right"))}`,
 });
 
-// Contato
+// 11. Contato
 const campoTexto = (id, rotulo, { tipo = "text", auto = "", max = 120, obrig = true, ajuda = "" } = {}) => `
 <div class="grupo">
   <label class="rotulo" for="f-${id}">${esc(rotulo)} <span class="obrig">${obrig ? "(obrigatório)" : "(opcional)"}</span></label>
@@ -709,67 +717,68 @@ const campoSelect = (id, rotulo, opcoes, { obrig = true, inicial = "Selecione" }
   </select>
 </div>`;
 
+const K = C.contato;
 pagina({
   arquivo: "contato.html",
   ativo: "contato",
-  titulo: "Contato",
-  descricao: "Solicite uma demonstração do UniverSUS e converse com nossa equipe sobre as necessidades da sua instituição.",
+  seo: C.seo.contato,
   corpo: `
-${cabecalhoPagina({ sob: C.relacionamento.sobretitulo, titulo: C.relacionamento.titulo, texto: C.relacionamento.texto, icones: ["message", "calendar", "presentation", "users"] })}
+${cabecalhoPagina({ sob: K.sobretitulo, titulo: K.titulo, texto: K.texto, icones: ["message", "calendar", "presentation", "users"] })}
 <section class="secao claro secao--form" aria-labelledby="form-t">
   <div class="container contato">
     <aside class="contato__lado"${rev(0)}>
       ${texturaFundo()}
-      <h2 id="form-t">Conheça o UniverSUS.</h2>
-      <p>Compartilhe algumas informações sobre sua instituição para uma demonstração orientada às suas necessidades.</p>
-      <ol class="passos">
-        <li>${icone("message", 20)}<span><strong>Conte seus desafios</strong>Preencha o formulário com informações da sua instituição.</span></li>
-        <li>${icone("calendar", 20)}<span><strong>Nossa equipe entra em contato</strong>Para conhecer as necessidades da sua instituição.</span></li>
-        <li>${icone("presentation", 20)}<span><strong>Demonstração orientada</strong>Apresentação das possibilidades da plataforma.</span></li>
+      <h2 id="form-t">${esc(K.formTitulo)}</h2>
+      <p>${esc(K.formIntro)}</p>
+      <ol class="passos" data-etapas hidden>
+        ${map(K.etapas, (e) => `<li>${icone(e.icone, 20)}<span><strong>${esc(e.titulo)}</strong>${esc(e.texto)}</span></li>`)}
       </ol>
-      <p class="nota">Este formulário é destinado a instituições interessadas na plataforma. Não envie informações de saúde, documentos ou dados de pacientes.</p>
+      <p class="nota">${esc(K.notaProtecao)}</p>
     </aside>
     <div class="form-caixa" id="formulario-demonstracao"${rev(1)}>
       <form novalidate data-formulario>
-        <div class="aviso aviso--info" data-indisponivel hidden>
+        <div class="aviso aviso--info" data-indisponivel role="status">
           ${icone("info", 20)}
-          <div><strong>Envio indisponível neste ambiente.</strong><span>Não há destino de solicitações configurado. Você pode testar a validação; nenhum dado é transmitido.</span></div>
+          <div><strong>${esc(K.indisponivel.titulo)}</strong><span>${esc(K.indisponivel.texto)}</span></div>
         </div>
         <div class="resumo-erros" data-resumo tabindex="-1" role="alert" hidden>
           <h3>Revise os campos abaixo:</h3>
           <ul data-resumo-lista></ul>
         </div>
+        <fieldset class="form-campos" data-campos disabled>
+        <legend class="sr">Dados da solicitação</legend>
         <div class="form-grade">
           ${campoTexto("nome", "Nome completo", { auto: "name" })}
           ${campoTexto("cargo", "Cargo ou função", { auto: "organization-title" })}
-          ${campoTexto("instituicao", "Instituição", { auto: "organization", max: 160 })}
+          ${campoTexto("instituicao", "Nome da instituição", { auto: "organization", max: 160 })}
           ${campoTexto("email", "E-mail profissional", { tipo: "email", auto: "email", max: 254 })}
-          ${campoTexto("telefone", "Telefone ou WhatsApp (com DDD)", { tipo: "tel", auto: "tel", max: 30 })}
-          ${campoSelect("segmento", "Segmento de atuação", C.opcoesSegmentoFormulario)}
+          ${campoTexto("telefone", "Telefone ou WhatsApp com DDD", { tipo: "tel", auto: "tel", max: 30 })}
+          ${campoSelect("segmento", "Tipo de instituição", C.opcoesSegmentoFormulario, { inicial: "Selecione o tipo de instituição" })}
           <div class="form-grade form-grade--local">
-            ${campoTexto("municipio", "Município", { auto: "address-level2", max: 100 })}
-            ${campoSelect("uf", "UF", C.ufs.map((u) => ({ id: u, rotulo: u })), { inicial: "UF" })}
+            ${campoTexto("municipio", "Município da instituição", { auto: "address-level2", max: 100 })}
+            ${campoSelect("uf", "UF da instituição", C.ufs.map((u) => ({ id: u, rotulo: u })), { inicial: "Selecione a UF" })}
           </div>
-          ${campoSelect("interesse", "Principal área de interesse", C.opcoesInteresse, { obrig: false })}
+          ${campoSelect("interesse", "Qual solução deseja conhecer?", C.opcoesInteresse, { obrig: false, inicial: "Selecione uma solução" })}
           <div class="grupo grupo--largo">
-            <label class="rotulo" for="f-mensagem">Mensagem <span class="obrig">(opcional)</span></label>
-            <p class="ajuda" id="f-mensagem-ajuda">Compartilhe seus desafios, objetivos ou dúvidas, sem incluir dados pessoais de pacientes. Até 1.500 caracteres.</p>
+            <label class="rotulo" for="f-mensagem">Quais desafios sua instituição deseja enfrentar? <span class="obrig">(opcional)</span></label>
+            <p class="ajuda" id="f-mensagem-ajuda">${esc(K.ajudaMensagem)}</p>
             <textarea class="campo" id="f-mensagem" name="mensagem" rows="5" maxlength="1500" aria-describedby="f-mensagem-ajuda"></textarea>
-            <p class="contador" aria-hidden="true"><span data-contador>0</span> / 1.500</p>
+            <p class="contador" aria-hidden="true"><span data-contador>0</span> / 1.500 caracteres</p>
           </div>
         </div>
-        <div hidden><label for="f-website">Não preencha este campo</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div hidden><label for="f-website">Não preencha este campo</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
         <div class="grupo grupo--check">
           <input id="f-ciencia" name="ciencia" type="checkbox" required>
-          <label for="f-ciencia">Estou ciente de que meus dados serão utilizados para responder à minha solicitação de contato, conforme a Política de Privacidade. <span class="obrig">(obrigatório)</span></label>
+          <label for="f-ciencia">${esc(K.ciencia)} <span class="obrig">(obrigatório)</span></label>
         </div>
         <div class="status" data-status role="status" aria-live="polite" tabindex="-1"></div>
         <button class="botao botao--primario botao--largo" type="submit" data-enviar><span>Enviar solicitação</span>${icone("arrow-right", 18)}</button>
+        </fieldset>
       </form>
       <div class="sucesso" data-sucesso hidden>
         ${icone("circle-check", 40)}
-        <h3 tabindex="-1">Solicitação recebida</h3>
-        <p>Obrigado pelo seu interesse no UniverSUS. Recebemos sua solicitação. Nossa equipe entrará em contato para conhecer as necessidades da sua instituição e apresentar as possibilidades da plataforma.</p>
+        <h3 tabindex="-1">${esc(K.sucesso.titulo)}</h3>
+        <p>${esc(K.sucesso.texto)}</p>
         <a class="link" href="${rotas.inicio}">Voltar à página inicial</a>
       </div>
     </div>
@@ -780,7 +789,7 @@ ${cabecalhoPagina({ sob: C.relacionamento.sobretitulo, titulo: C.relacionamento.
 // 404
 pagina({
   arquivo: "404.html",
-  titulo: "Página não encontrada",
+  seo: C.seo.erro,
   corpo: cabecalhoPagina({
     sob: "Erro 404",
     titulo: "Página não encontrada.",
